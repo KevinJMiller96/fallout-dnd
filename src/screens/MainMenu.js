@@ -1,5 +1,5 @@
 
-import { showCampaignSelection } from './campaignSelection.js';
+import { showCampaignSelection } from './CampaignSelection.js';
 import { SettingsScreen } from './Settings.js';
 import { Credits } from './Credits.js';
 import { CharacterCreation } from '../characters/CharacterCreationV2.js';
