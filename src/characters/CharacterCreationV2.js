@@ -3,6 +3,8 @@ import '../styles/characterV2.css';
 
 import { OriginSelection } from './screens/OriginSelection.js';
 import { SpecialSelection } from './screens/SpecialSelection.js';
+import { SkillSelection } from './screens/SkillSelection.js';
+
 import { audioManager } from '../settings/AudioManager.js';
 
 export class CharacterCreation {
@@ -14,8 +16,17 @@ export class CharacterCreation {
         this.currentScreen = 'origin';
 
         this.selectedOrigin = null;
+
         this.originSelection = null;
         this.specialSelection = null;
+        this.skillSelection = null;
+
+        this.characterData = {
+            origin: null,
+            special: null,
+            skills: null,
+            perks: []
+        };
 
         this.element = document.createElement('div');
         this.element.classList.add('character-creation-v2');
@@ -138,6 +149,9 @@ export class CharacterCreation {
         this.specialSelection?.destroy();
         this.specialSelection = null;
 
+        this.skillSelection?.destroy();
+        this.skillSelection = null;
+
         this.originSelection?.destroy();
 
         this.originSelection = new OriginSelection({
@@ -145,6 +159,8 @@ export class CharacterCreation {
 
             onNext: (origin) => {
                 this.selectedOrigin = origin;
+                this.characterData.origin = origin;
+
                 this.showSpecialSelection(origin);
             }
         });
@@ -160,6 +176,11 @@ export class CharacterCreation {
         this.originSelection?.destroy();
         this.originSelection = null;
 
+        this.skillSelection?.destroy();
+        this.skillSelection = null;
+
+        this.specialSelection?.destroy();
+
         this.specialSelection = new SpecialSelection({
             origin,
 
@@ -170,12 +191,68 @@ export class CharacterCreation {
             onNext: (characterData) => {
                 console.log('SPECIAL allocation complete:', characterData);
 
-                this.characterData = characterData;
+                this.characterData.origin = origin;
+                this.characterData.special = characterData.special;
+                this.characterData.perks = characterData.perks ?? [];
+
+                this.showSkillSelection(characterData);
             }
         });
 
         this.terminalScreen.replaceChildren(
             this.specialSelection.element
+        );
+    }
+
+    showSkillSelection(specialData) {
+        this.currentScreen = 'skills';
+
+        this.specialSelection?.destroy();
+        this.specialSelection = null;
+
+        this.skillSelection?.destroy();
+
+        // Convert SPECIAL stats into a format the skill calculator
+        // can read when calculating Intelligence-based skill points.
+        const specialValues = {};
+
+        const stats = specialData.special?.stats ?? [];
+
+        stats.forEach(stat => {
+            specialValues[stat.key.toLowerCase()] = stat.value;
+        });
+
+        this.skillSelection = new SkillSelection({
+            origin: this.selectedOrigin,
+
+            special: specialValues,
+
+            perks: this.characterData.perks,
+
+            // Survivor's additional tag option will be connected
+            // when we implement the Survivor perk selection.
+            survivorExtraTag: false,
+
+            onBack: () => {
+                this.showSpecialSelection(this.selectedOrigin);
+            },
+
+            onNext: (skills) => {
+                console.log('Skill allocation complete:', skills);
+
+                this.characterData.skills = skills;
+
+                console.log(
+                    'CHARACTER CREATION DATA:',
+                    this.characterData
+                );
+
+                // Next step: perk selection / final character review.
+            }
+        });
+
+        this.terminalScreen.replaceChildren(
+            this.skillSelection.element
         );
     }
 
@@ -198,9 +275,11 @@ export class CharacterCreation {
 
         this.originSelection?.destroy();
         this.specialSelection?.destroy();
+        this.skillSelection?.destroy();
 
         this.originSelection = null;
         this.specialSelection = null;
+        this.skillSelection = null;
 
         this.element?.remove();
     }
