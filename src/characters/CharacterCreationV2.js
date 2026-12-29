@@ -1,6 +1,8 @@
 
 import '../styles/characterV2.css';
+
 import { OriginSelection } from './screens/OriginSelection.js';
+import { SpecialSelection } from './screens/SpecialSelection.js';
 import { audioManager } from '../settings/AudioManager.js';
 
 export class CharacterCreation {
@@ -9,6 +11,11 @@ export class CharacterCreation {
         this.onBack = options.onBack ?? (() => {});
 
         this.isClosing = false;
+        this.currentScreen = 'origin';
+
+        this.selectedOrigin = null;
+        this.originSelection = null;
+        this.specialSelection = null;
 
         this.element = document.createElement('div');
         this.element.classList.add('character-creation-v2');
@@ -34,7 +41,9 @@ export class CharacterCreation {
                         </div>
 
                         <div class="vent-panel">
-                            ${Array(13).fill('<div class="vent-slot"></div>').join('')}
+                            ${Array(13).fill(
+                                '<div class="vent-slot"></div>'
+                            ).join('')}
                         </div>
 
                         <div class="side-info">
@@ -68,33 +77,24 @@ export class CharacterCreation {
 
         this.container.appendChild(this.element);
 
-        this.terminalScreen = this.element.querySelector('.terminal-screen');
+        this.terminalScreen =
+            this.element.querySelector('.terminal-screen');
 
-        this.originSelection = new OriginSelection({
-            onNext: (origin) => {
-                console.log('Selected origin:', origin);
-                this.selectedOrigin = origin;
-            }
-        });
+        this.showOriginSelection();
 
-        this.terminalScreen.appendChild(this.originSelection.element);
+        this.powerButton =
+            this.element.querySelector('.power-light');
 
-        // Power button
-        this.powerButton = this.element.querySelector('.power-light');
         this.powerButton.addEventListener('click', this.handleBack);
 
-        // Hover and click sounds
         this.handleHover = (event) => {
             const clickable = event.target.closest(
                 'button, a, [role="button"], input[type="button"], input[type="submit"]'
             );
 
             if (!clickable || !this.element.contains(clickable)) return;
-
-            // Don't play hover sound on the power button
             if (clickable.classList.contains('power-light')) return;
 
-            // Avoid replaying when moving between children of the same button
             if (
                 event.relatedTarget &&
                 clickable.contains(event.relatedTarget)
@@ -119,7 +119,6 @@ export class CharacterCreation {
         this.element.addEventListener('pointerover', this.handleHover);
         this.element.addEventListener('click', this.handleClickSound);
 
-        // ESC returns to main menu
         this.handleEscape = (event) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -131,6 +130,53 @@ export class CharacterCreation {
         };
 
         document.addEventListener('keydown', this.handleEscape);
+    }
+
+    showOriginSelection(selectedOriginId = null) {
+        this.currentScreen = 'origin';
+
+        this.specialSelection?.destroy();
+        this.specialSelection = null;
+
+        this.originSelection?.destroy();
+
+        this.originSelection = new OriginSelection({
+            selectedOriginId,
+
+            onNext: (origin) => {
+                this.selectedOrigin = origin;
+                this.showSpecialSelection(origin);
+            }
+        });
+
+        this.terminalScreen.replaceChildren(
+            this.originSelection.element
+        );
+    }
+
+    showSpecialSelection(origin) {
+        this.currentScreen = 'special';
+
+        this.originSelection?.destroy();
+        this.originSelection = null;
+
+        this.specialSelection = new SpecialSelection({
+            origin,
+
+            onBack: () => {
+                this.showOriginSelection(origin.id);
+            },
+
+            onNext: (characterData) => {
+                console.log('SPECIAL allocation complete:', characterData);
+
+                this.characterData = characterData;
+            }
+        });
+
+        this.terminalScreen.replaceChildren(
+            this.specialSelection.element
+        );
     }
 
     handleBack = () => {
@@ -151,6 +197,10 @@ export class CharacterCreation {
         this.element?.removeEventListener('click', this.handleClickSound);
 
         this.originSelection?.destroy();
+        this.specialSelection?.destroy();
+
+        this.originSelection = null;
+        this.specialSelection = null;
 
         this.element?.remove();
     }

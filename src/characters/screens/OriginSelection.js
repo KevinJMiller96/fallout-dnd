@@ -5,7 +5,11 @@ import '../../styles/origin-selection.css';
 export class OriginSelection {
     constructor(options = {}) {
         this.onNext = options.onNext ?? (() => {});
-        this.selectedIndex = 0;
+        this.selectedIndex = options.selectedOriginId
+            ? Math.max(0, origins.findIndex(
+                origin => origin.id === options.selectedOriginId
+            ))
+            : 0;
 
         this.element = document.createElement('div');
         this.element.classList.add('origin-selection');
