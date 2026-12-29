@@ -1,0 +1,233 @@
+
+.origin-selection {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 2.5% 4%;
+    color: var(--theme-primary);
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+}
+
+/* HEADER */
+
+.origin-header {
+    position: relative;
+    text-align: center;
+    flex-shrink: 0;
+    margin-bottom: 1.5%;
+}
+
+.origin-eyebrow {
+    font-size: clamp(9px, 0.7vw, 13px);
+    letter-spacing: 0.25em;
+    opacity: 0.65;
+    margin-bottom: 8px;
+}
+
+.origin-header h1 {
+    margin: 0;
+    font-size: clamp(22px, 2vw, 36px);
+    letter-spacing: 0.16em;
+    text-shadow: 0 0 12px var(--theme-glow);
+}
+
+.origin-counter {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    font-size: clamp(10px, 0.8vw, 14px);
+    opacity: 0.7;
+}
+
+/* MAIN ORIGIN DISPLAY */
+
+.origin-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2%;
+}
+
+.origin-arrow {
+    flex-shrink: 0;
+    width: clamp(36px, 4vw, 64px);
+    height: clamp(48px, 5vw, 76px);
+    border: 1px solid var(--theme-border);
+    background: var(--theme-panel);
+    color: var(--theme-primary);
+    font-size: clamp(16px, 1.5vw, 25px);
+    cursor: pointer;
+    transition: 0.2s ease;
+    text-shadow: 0 0 8px var(--theme-glow);
+}
+
+.origin-arrow:hover {
+    background: var(--theme-panel-selected);
+    color: var(--theme-text-selected);
+    box-shadow: 0 0 15px var(--theme-glow);
+}
+
+.origin-display {
+    width: min(75%, 850px);
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2%;
+}
+
+.origin-image-frame {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--theme-border);
+    background: var(--theme-panel);
+    box-shadow:
+        inset 0 0 25px rgba(0, 0, 0, 0.5),
+        0 0 12px var(--theme-glow);
+}
+
+.origin-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px var(--theme-glow));
+}
+
+/* ORIGIN DESCRIPTION */
+
+.origin-details {
+    width: 100%;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.origin-details h2 {
+    margin: 0 0 8px;
+    font-size: clamp(17px, 1.5vw, 25px);
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 8px var(--theme-glow);
+}
+
+.origin-details p {
+    max-width: 700px;
+    margin: 0 auto;
+    font-size: clamp(11px, 0.9vw, 15px);
+    line-height: 1.5;
+    opacity: 0.8;
+}
+
+.origin-trait {
+    margin-top: 9px;
+    font-size: clamp(10px, 0.85vw, 14px);
+    letter-spacing: 0.06em;
+}
+
+.origin-trait span {
+    opacity: 0.6;
+}
+
+/* BOTTOM NAVIGATION */
+
+.origin-navigation {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5%;
+    padding: 10px 2%;
+    border-top: 1px solid var(--theme-border);
+}
+
+.origin-dots {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.origin-dot {
+    width: 11px;
+    height: 11px;
+    padding: 0;
+    border: 1px solid var(--theme-primary);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.origin-dot:hover {
+    box-shadow: 0 0 8px var(--theme-glow);
+}
+
+.origin-dot.active {
+    background: var(--theme-primary);
+    box-shadow: 0 0 10px var(--theme-glow);
+}
+
+.origin-next-button {
+    padding: 10px 35px;
+    border: 1px solid var(--theme-primary);
+    background: var(--theme-panel);
+    color: var(--theme-primary);
+    font-family: inherit;
+    font-size: clamp(12px, 0.9vw, 16px);
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.origin-next-button:hover {
+    background: var(--theme-panel-selected);
+    color: var(--theme-text-selected);
+    box-shadow: 0 0 15px var(--theme-glow);
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 700px) {
+    .origin-selection {
+        padding: 4% 2%;
+    }
+
+    .origin-counter {
+        position: static;
+        margin-top: 6px;
+    }
+
+    .origin-content {
+        gap: 8px;
+    }
+
+    .origin-display {
+        width: 80%;
+    }
+
+    .origin-navigation {
+        padding: 10px 0;
+    }
+
+    .origin-dots {
+        gap: 7px;
+    }
+
+    .origin-dot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .origin-next-button {
+        padding: 9px 20px;
+    }
+}

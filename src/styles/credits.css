@@ -1,0 +1,281 @@
+
+.credits-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--theme-background);
+    color: var(--theme-primary);
+
+    font-family: 'Courier New', monospace;
+}
+
+/* CRT effects */
+
+.credits-scanlines,
+.credits-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.credits-scanlines {
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.18) 3px
+    );
+}
+
+.credits-vignette {
+    background: radial-gradient(
+        ellipse,
+        transparent 45%,
+        rgba(0, 0, 0, 0.65) 100%
+    );
+}
+
+.credits-screen.no-crt .credits-scanlines,
+.credits-screen.no-crt .credits-vignette {
+    display: none;
+}
+
+/* Scrolling area */
+
+.credits-content {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    text-align: center;
+    z-index: 1;
+
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 8%,
+        black 88%,
+        transparent 100%
+    );
+}
+
+.credits-scroll {
+    width: 100%;
+    padding: 45px 20px 120px;
+    box-sizing: border-box;
+
+    animation: credits-scroll 90s linear forwards;
+}
+
+/* Main Fallout title */
+
+.credits-opening {
+    margin-bottom: 145px;
+}
+
+
+.credits-title-frame {
+    display: inline-block;
+    position: relative;
+    padding: 38px 95px;
+    margin-bottom: 35px;
+
+    background: var(--theme-primary);
+
+    clip-path: polygon(
+        12% 0,
+        100% 0,
+        88% 100%,
+        0 100%
+    );
+
+    filter: drop-shadow(0 0 12px var(--theme-glow));
+}
+
+.credits-title-frame::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+
+    background: var(--theme-background);
+
+    clip-path: polygon(
+        12% 0,
+        100% 0,
+        88% 100%,
+        0 100%
+    );
+}
+
+.credits-title-frame h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+
+    font-size: clamp(42px, 7vw, 82px);
+    font-weight: 700;
+    letter-spacing: 12px;
+
+    color: var(--theme-primary);
+
+    text-shadow:
+        0 0 8px var(--theme-glow),
+        0 0 20px var(--theme-glow);
+}
+
+@media (max-width: 600px) {
+    .credits-title-frame {
+        padding: 28px 45px;
+    }
+
+    .credits-title-frame h1 {
+        letter-spacing: 6px;
+    }
+}
+
+
+
+.credits-subtitle {
+    font-size: 13px;
+    letter-spacing: 4px;
+    margin: 10px 0 35px;
+}
+
+.credits-overline,
+.credits-category {
+    font-size: 13px;
+    letter-spacing: 4px;
+    opacity: 0.75;
+}
+
+.credits-opening h2 {
+    font-size: 24px;
+    letter-spacing: 4px;
+    margin: 25px 0 15px;
+    text-shadow: 0 0 12px var(--theme-glow);
+}
+
+.credits-opening h3 {
+    font-size: 19px;
+    letter-spacing: 3px;
+}
+
+/* Dividers */
+
+.credits-divider {
+    width: min(350px, 80%);
+    height: 1px;
+
+    background: var(--theme-primary);
+    opacity: 0.5;
+
+    margin: 35px auto;
+
+    box-shadow: 0 0 10px var(--theme-glow);
+}
+
+/* Credit sections */
+
+.credits-section {
+    margin-bottom: 145px;
+}
+
+.credits-section h2 {
+    font-size: 26px;
+    letter-spacing: 4px;
+    margin: 20px 0;
+
+    text-shadow: 0 0 12px var(--theme-glow);
+}
+
+.credits-section h1 {
+    font-size: clamp(32px, 5vw, 58px);
+    letter-spacing: 6px;
+    text-shadow: 0 0 18px var(--theme-glow);
+}
+
+.credits-section p:not(.credits-category) {
+    font-size: 15px;
+    letter-spacing: 1px;
+    line-height: 1.9;
+}
+
+.credits-final {
+    margin-bottom: 100px;
+}
+
+.credits-small {
+    font-size: 11px !important;
+    letter-spacing: 3px !important;
+    opacity: 0.65;
+}
+
+/* Fixed footer */
+
+.credits-footer {
+    position: relative;
+    z-index: 6;
+
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 55px;
+    box-sizing: border-box;
+
+    border-top: 1px solid var(--theme-border);
+    background: var(--theme-panel);
+
+    color: var(--theme-primary);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+
+    text-shadow: 0 0 8px var(--theme-glow);
+}
+
+/* Scrolling animation */
+
+@keyframes credits-scroll {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+/* Respect SettingsManager animation preference */
+
+.credits-screen.no-animations .credits-scroll {
+    animation: none;
+}
+
+/* Smaller screens */
+
+@media (max-width: 600px) {
+    .credits-title-frame {
+        padding: 16px 22px;
+    }
+
+    .credits-title-frame h1 {
+        letter-spacing: 5px;
+    }
+
+    .credits-section h2 {
+        font-size: 21px;
+    }
+
+    .credits-footer {
+        min-height: 48px;
+        font-size: 11px;
+    }
+}

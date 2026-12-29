@@ -1,0 +1,249 @@
+
+/* ======================================
+   FALLOUT 25 - CRT MONITOR FRAME
+====================================== */
+
+.monitor-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 3vh 3vw;
+    box-sizing: border-box;
+
+    background:
+        radial-gradient(ellipse at center,
+            #343a38 0%,
+            #171b19 65%,
+            #080a09 100%);
+}
+
+/* Physical monitor casing */
+
+.monitor-casing {
+    position: relative;
+
+    width: min(1500px, 96vw);
+    height: min(940px, 94vh);
+
+    padding: 32px 36px 22px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    background: linear-gradient(
+        145deg,
+        #777c78,
+        #505653 35%,
+        #343a37 75%,
+        #656b67
+    );
+
+    border-radius: 28px;
+
+    border: 2px solid #858b86;
+
+    box-shadow:
+        0 35px 80px rgba(0,0,0,.85),
+        0 10px 25px rgba(0,0,0,.7),
+        inset 2px 2px 4px rgba(255,255,255,.25),
+        inset -3px -4px 8px rgba(0,0,0,.65);
+}
+
+/* Monitor branding */
+
+.monitor-brand {
+    height: 25px;
+    padding-bottom: 12px;
+
+    color: #242a27;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 5px;
+    text-align: center;
+}
+
+/* Recessed bezel */
+
+.monitor-bezel {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+
+    padding: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #151a17,
+        #343a36,
+        #111512
+    );
+
+    border-radius: 24px;
+
+    box-shadow:
+        inset 0 5px 12px rgba(0,0,0,.9),
+        0 2px 4px rgba(255,255,255,.15);
+}
+
+/* CRT glass */
+
+.monitor-glass {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+
+    border-radius: 18px;
+
+    background: #080d09;
+
+    box-shadow:
+        inset 0 0 50px rgba(0,0,0,.9),
+        inset 0 0 100px rgba(0,0,0,.5),
+        0 0 12px rgba(124,255,155,.08);
+}
+
+/* Actual character creation content */
+
+.monitor-content {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 30px 40px;
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    color: #7cff9b;
+    font-family: monospace;
+
+    text-shadow: 0 0 5px rgba(124,255,155,.35);
+}
+
+/* Curved glass shading and reflections */
+
+.monitor-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+
+    border-radius: inherit;
+
+    background:
+        linear-gradient(
+            105deg,
+            rgba(255,255,255,.035),
+            transparent 12%,
+            transparent 85%,
+            rgba(255,255,255,.025)
+        ),
+        radial-gradient(
+            ellipse at center,
+            transparent 45%,
+            rgba(0,0,0,.35) 100%
+        );
+
+    box-shadow:
+        inset 0 0 35px rgba(0,0,0,.7);
+}
+
+/* Fine scanlines */
+
+.monitor-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,.2) 3px,
+        rgba(0,0,0,.2) 4px
+    );
+}
+
+/* Bottom monitor controls */
+
+.monitor-controls {
+    height: 38px;
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 12px 12px 0;
+
+    color: #252b27;
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.monitor-power {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.power-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    background: #62ff80;
+
+    box-shadow: 0 0 8px #62ff80;
+}
+
+/* Scrollbar */
+
+.monitor-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.monitor-content::-webkit-scrollbar-track {
+    background: #080d09;
+}
+
+.monitor-content::-webkit-scrollbar-thumb {
+    background: #355b3e;
+    border-radius: 5px;
+}
+
+/* Smaller screens */
+
+@media (max-width: 800px) {
+    .monitor-casing {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .monitor-bezel {
+        padding: 7px;
+        border-radius: 14px;
+    }
+
+    .monitor-glass {
+        border-radius: 10px;
+    }
+
+    .monitor-content {
+        padding: 20px;
+    }
+}

@@ -1,0 +1,43 @@
+:root[data-fallout-theme="green"] {
+    --theme-primary: #9cff87;
+    --theme-primary-rgb: 156, 255, 135;
+    --theme-background: #07120a;
+    --theme-panel: rgba(7, 25, 12, 0.75);
+    --theme-panel-selected: rgba(156, 255, 135, 0.85);
+    --theme-text-selected: #061006;
+    --theme-border: rgba(156, 255, 135, 0.45);
+    --theme-glow: rgba(156, 255, 135, 0.55);
+}
+
+:root[data-fallout-theme="blue"] {
+    --theme-primary: #75bfff;
+    --theme-primary-rgb: 117, 191, 255;
+    --theme-background: #07111d;
+    --theme-panel: rgba(7, 20, 38, 0.75);
+    --theme-panel-selected: rgba(117, 191, 255, 0.85);
+    --theme-text-selected: #06101b;
+    --theme-border: rgba(117, 191, 255, 0.45);
+    --theme-glow: rgba(117, 191, 255, 0.55);
+}
+
+:root[data-fallout-theme="amber"] {
+    --theme-primary: #ffc66d;
+    --theme-primary-rgb: 255, 198, 109;
+    --theme-background: #1b1206;
+    --theme-panel: rgba(34, 22, 7, 0.75);
+    --theme-panel-selected: rgba(255, 198, 109, 0.85);
+    --theme-text-selected: #1b1206;
+    --theme-border: rgba(255, 198, 109, 0.45);
+    --theme-glow: rgba(255, 198, 109, 0.55);
+}
+
+:root[data-fallout-theme="pink"] {
+    --theme-primary: #ff91c8;
+    --theme-primary-rgb: 255, 145, 200;
+    --theme-background: #1b0c16;
+    --theme-panel: rgba(35, 12, 26, 0.75);
+    --theme-panel-selected: rgba(255, 145, 200, 0.85);
+    --theme-text-selected: #200b17;
+    --theme-border: rgba(255, 145, 200, 0.45);
+    --theme-glow: rgba(255, 145, 200, 0.55);
+}
