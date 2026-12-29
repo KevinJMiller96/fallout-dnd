@@ -1,5 +1,5 @@
 
-import { showCampaignSelection } from '../screens/campaignSelection.js';
+import { showCampaignSelection } from '../screens/CampaignSelection.js';
 //import { showTabletop } from '../tabletop/tabletop.js';
 
 export function showCampaignDashboard(campaign) {

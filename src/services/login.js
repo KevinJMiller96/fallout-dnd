@@ -1,6 +1,6 @@
 
 import { supabase } from './supabase.js';
-import { showCampaignSelection } from '../campaigns/campaignSelection.js';
+import { showCampaignSelection } from '../campaigns/CampaignSelection.js';
 
 export function showLoginScreen() {
 
