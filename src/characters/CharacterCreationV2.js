@@ -88,6 +88,33 @@ export class CharacterCreation {
 
         this.container.appendChild(this.element);
 
+
+        // CREATE CUSTOM TERMINAL CURSOR
+
+        this.customCursor = document.createElement('div');
+        this.customCursor.classList.add('terminal-custom-cursor');
+
+        this.customCursor.innerHTML = `
+            <svg viewBox="0 0 24 30" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 1 L2 25 L8 19 L12 29 L16 27 L12 17 L22 17 Z" />
+            </svg>
+        `;
+
+        this.element.appendChild(this.customCursor);
+
+        this.handleCursorMove = (event) => {
+            if (event.pointerType === 'touch') return;
+
+            this.customCursor.style.left = `${event.clientX}px`;
+            this.customCursor.style.top = `${event.clientY}px`;
+        };
+
+        this.element.addEventListener(
+            'pointermove',
+            this.handleCursorMove
+        );
+
+
         this.terminalScreen =
             this.element.querySelector('.terminal-screen');
 
@@ -280,6 +307,11 @@ export class CharacterCreation {
         this.originSelection = null;
         this.specialSelection = null;
         this.skillSelection = null;
+
+        this.element?.removeEventListener(
+            'pointermove',
+            this.handleCursorMove
+        );
 
         this.element?.remove();
     }
