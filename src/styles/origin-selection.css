@@ -231,3 +231,47 @@
         padding: 9px 20px;
     }
 }
+
+/* IMAGE COLORIZATION */
+
+.origin-image-frame {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.origin-image {
+    display: block;
+    position: relative;
+    z-index: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    filter: grayscale(100%) contrast(1.15);
+}
+
+.origin-image-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    background-color: var(--theme-primary);
+
+    mask-image: var(--origin-image);
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+
+    -webkit-mask-image: var(--origin-image);
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+
+    mix-blend-mode: color;
+    opacity: 0.95;
+
+    pointer-events: none;
+}

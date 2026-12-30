@@ -66,7 +66,9 @@ export class OriginSelection {
 
         this.element.innerHTML = `
             <div class="origin-header">
-                <div class="origin-eyebrow">ROBCO INDUSTRIES UNIFIED OPERATING SYSTEM</div>
+                <div class="origin-eyebrow">
+                    ROBCO INDUSTRIES UNIFIED OPERATING SYSTEM
+                </div>
                 <h1>SELECT YOUR ORIGIN</h1>
                 <div class="origin-counter">
                     ORIGIN ${String(this.selectedIndex + 1).padStart(2, '0')}
@@ -75,7 +77,10 @@ export class OriginSelection {
             </div>
 
             <div class="origin-content">
-                <button class="origin-arrow origin-previous" aria-label="Previous origin">
+                <button
+                    class="origin-arrow origin-previous"
+                    aria-label="Previous origin"
+                >
                     &#9664;
                 </button>
 
@@ -86,6 +91,12 @@ export class OriginSelection {
                             src="${origin.image}"
                             alt="${origin.name}"
                         >
+
+                        <div
+                            class="origin-image-tint"
+                            style="--origin-image: url('${origin.image}')"
+                            aria-hidden="true"
+                        ></div>
                     </div>
 
                     <div class="origin-details">
@@ -98,7 +109,10 @@ export class OriginSelection {
                     </div>
                 </div>
 
-                <button class="origin-arrow origin-next" aria-label="Next origin">
+                <button
+                    class="origin-arrow origin-next"
+                    aria-label="Next origin"
+                >
                     &#9654;
                 </button>
             </div>
@@ -107,7 +121,9 @@ export class OriginSelection {
                 <div class="origin-dots">
                     ${origins.map((item, index) => `
                         <button
-                            class="origin-dot ${index === this.selectedIndex ? 'active' : ''}"
+                            class="origin-dot ${
+                                index === this.selectedIndex ? 'active' : ''
+                            }"
                             data-index="${index}"
                             aria-label="Select ${item.name}"
                         ></button>
