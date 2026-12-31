@@ -247,3 +247,28 @@
         padding: 20px;
     }
 }
+
+/* IMAGE COLOR OVERLAY */
+/* SPECIAL IMAGE COLORIZATION */
+
+.special-image-frame {
+    position: relative;
+    overflow: hidden;
+}
+
+.special-attribute-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+
+    filter:
+        grayscale(1)
+        sepia(1)
+        saturate(5)
+        hue-rotate(var(--theme-hue, 90deg))
+        brightness(0.9)
+        contrast(1.15);
+}
+
+

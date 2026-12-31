@@ -12,7 +12,6 @@ export class SpecialSelection {
         this.onBack = options.onBack ?? (() => {});
 
         this.allocator = new SpecialAllocator(this.origin);
-
         this.selectedStat = 'strength';
 
         this.element = document.createElement('div');
@@ -26,13 +25,40 @@ export class SpecialSelection {
         return specialAttributes[this.selectedStat];
     }
 
-    selectStat(stat) {
-        if (!specialAttributes[stat]) return;
+    getStatState(key) {
+        return this.allocator.getState().stats.find(
+            stat => stat.key === key
+        );
+    }
 
-        if (this.selectedStat === stat) return;
+    getMaximum(stat) {
+        const origin = String(
+            this.origin?.id ?? this.origin?.name ?? this.origin ?? ''
+        ).toLowerCase().replaceAll('_', '-').replaceAll(' ', '-');
 
-        this.selectedStat = stat;
-        this.render();
+        const isSuperMutant = origin.includes('super-mutant');
+
+        if (
+            isSuperMutant &&
+            (stat === 'strength' || stat === 'endurance')
+        ) {
+            return 12;
+        }
+
+        return 10;
+    }
+
+    canIncrease(stat) {
+        const state = this.allocator.getState();
+        const value = this.getStatState(stat)?.value ?? 0;
+
+        return state.pointsRemaining > 0 &&
+            value < this.getMaximum(stat);
+    }
+
+    canDecrease(stat) {
+        const value = this.getStatState(stat)?.value ?? 0;
+        return value > 0;
     }
 
     playHoverSound() {
@@ -45,7 +71,6 @@ export class SpecialSelection {
 
     render() {
         const state = this.allocator.getState();
-        const selected = this.getSelectedAttribute();
 
         this.element.innerHTML = `
             <header class="special-header">
@@ -55,162 +80,105 @@ export class SpecialSelection {
 
                 <h1>YOU'RE S.P.E.C.I.A.L.</h1>
 
-                <p>DISTRIBUTE YOUR ATTRIBUTE POINTS</p>
+                <p>SET YOUR ATTRIBUTE VALUES</p>
             </header>
 
             <main class="special-main">
 
-                <!-- LEFT: ATTRIBUTE LIST -->
-
                 <section class="special-list-panel">
                     <div class="special-section-heading">
-                        AVAILABLE ATTRIBUTES
+                        S.P.E.C.I.A.L. ATTRIBUTES
                     </div>
 
                     <div class="special-stat-list">
-                        ${specialOrder.map((key) => {
+                        ${specialOrder.map(key => {
                             const attribute = specialAttributes[key];
-                            const stat = state.stats.find(
-                                item => item.key === key
-                            );
+                            const stat = this.getStatState(key);
 
-                            if (!stat) return '';
+                            if (!attribute || !stat) return '';
 
                             return `
-                                <button
-                                    type="button"
+                                <div
                                     class="special-stat-row ${
                                         this.selectedStat === key ? 'selected' : ''
                                     }"
                                     data-stat-select="${key}"
-                                    aria-pressed="${this.selectedStat === key}"
+                                    role="group"
+                                    aria-label="${attribute.name}"
                                 >
-                                    <span class="special-stat-letter">
-                                        ${attribute.abbreviation}
-                                    </span>
-
-                                    <span class="special-stat-name">
+                                    <button
+                                        type="button"
+                                        class="special-stat-name"
+                                        data-select-stat="${key}"
+                                    >
                                         ${attribute.name}
-                                    </span>
+                                    </button>
 
-                                    <span class="special-stat-row-value">
-                                        ${String(stat.value).padStart(2, '0')}
-                                    </span>
-                                </button>
+                                    <div class="special-stat-controls">
+
+                                        <button
+                                            type="button"
+                                            class="special-arrow-button"
+                                            data-stat="${key}"
+                                            data-action="decrease"
+                                            aria-label="Decrease ${attribute.name}"
+                                            ${!this.canDecrease(key) ? 'disabled' : ''}
+                                        >
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M19 4 H10 L2 12 L10 20 H19 L11 12 Z"
+                                                    fill="currentColor"/>
+                                            </svg>
+                                        </button>
+
+                                        <span class="special-stat-value">
+                                            ${String(stat.value).padStart(2, '0')}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            class="special-arrow-button"
+                                            data-stat="${key}"
+                                            data-action="increase"
+                                            aria-label="Increase ${attribute.name}"
+                                            ${!this.canIncrease(key) ? 'disabled' : ''}
+                                        >
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M5 4 H14 L22 12 L14 20 H5 L13 12 Z"
+                                                    fill="currentColor"/>
+                                            </svg>
+                                        </button>
+
+                                    </div>
+                                </div>
                             `;
                         }).join('')}
                     </div>
                 </section>
 
-                <!-- CENTER: VALUE CONTROLS -->
-
-                <section class="special-value-panel">
-
-                    <div class="special-section-heading">
-                        ATTRIBUTE VALUE
-                    </div>
-
-                    <div class="special-selected-name">
-                        ${selected.name}
-                    </div>
-
-                    <div class="special-value-controls">
-
-                        <button
-                            type="button"
-                            class="special-arrow-button"
-                            data-action="decrease"
-                            aria-label="Decrease ${selected.name}"
-                            ${!this.allocator.canDecrease?.(this.selectedStat) &&
-                                !state.stats.find(s => s.key === this.selectedStat)?.value > 0
-                                ? 'disabled'
-                                : ''}
-                        >
-                            <svg viewBox="0 0 48 48" aria-hidden="true">
-                                <path d="M40 5 H18 L1 24 L18 43 H40 L23 24 Z"
-                                    fill="currentColor"/>
-                            </svg>
-                        </button>
-
-                        <div class="special-value-number">
-                            ${String(
-                                state.stats.find(
-                                    stat => stat.key === this.selectedStat
-                                )?.value ?? 0
-                            ).padStart(2, '0')}
-                        </div>
-
-                        <button
-                            type="button"
-                            class="special-arrow-button"
-                            data-action="increase"
-                            aria-label="Increase ${selected.name}"
-                            ${!this.allocator.canIncrease?.(this.selectedStat) &&
-                                state.pointsRemaining <= 0
-                                ? 'disabled'
-                                : ''}
-                        >
-                            <svg viewBox="0 0 48 48" aria-hidden="true">
-                                <path d="M8 5 H30 L47 24 L30 43 H8 L25 24 Z"
-                                    fill="currentColor"/>
-                            </svg>
-                        </button>
-
-                    </div>
-
-                    <div class="special-value-limits">
-                        <span>MINIMUM: 0</span>
-                        <span>
-                            MAXIMUM:
-                            ${this.getMaximum(this.selectedStat)}
-                        </span>
-                    </div>
-
-                    ${(() => {
-                        const stat = state.stats.find(
-                            item => item.key === this.selectedStat
-                        );
-
-                        return stat?.bonus > 0
-                            ? `<div class="special-origin-bonus">
-                                +${stat.bonus} ORIGIN BONUS
-                               </div>`
-                            : '';
-                    })()}
-
-                </section>
-
-                <!-- RIGHT: ATTRIBUTE INFORMATION -->
-
                 <section class="special-information-panel">
-
                     <div class="special-section-heading">
                         ATTRIBUTE INFORMATION
                     </div>
 
-                    <div class="special-image-frame">
-                        <img
-                            class="special-attribute-image"
-                            src="${selected.image}"
-                            alt="${selected.name}"
-                            onerror="this.style.display='none'"
-                        >
-                    </div>
-
                     <div class="special-information-content">
-                        <h2>${selected.name}</h2>
+                        <div class="special-image-frame">
+                            <img
+                                class="special-attribute-image"
+                                src="${this.getSelectedAttribute().image}"
+                                alt="${this.getSelectedAttribute().name}"
+                            >
+                        </div>
 
-                        <p>${selected.description}</p>
+                        <div class="special-description">
+                            <h2>${this.getSelectedAttribute().name}</h2>
+                            <p>${this.getSelectedAttribute().description}</p>
+                        </div>
                     </div>
-
                 </section>
 
             </main>
 
-            <!-- FOOTER -->
-
             <footer class="special-footer">
-
                 <button
                     type="button"
                     class="special-back"
@@ -234,38 +202,82 @@ export class SpecialSelection {
                 >
                     CONTINUE ▶
                 </button>
-
             </footer>
         `;
     }
 
-    getMaximum(stat) {
-        const isSuperMutant = String(
-            this.origin?.id ?? this.origin?.name ?? this.origin ?? ''
-        ).toLowerCase().includes('super-mutant');
+    selectStat(stat) {
+        if (!specialAttributes[stat]) return;
+        if (this.selectedStat === stat) return;
 
-        if (
-            isSuperMutant &&
-            (stat === 'strength' || stat === 'endurance')
-        ) {
-            return 12;
+        this.selectedStat = stat;
+        this.updateSelection();
+    }
+
+    updateSelection() {
+        this.element.querySelectorAll('.special-stat-row').forEach(row => {
+            const selected = row.dataset.statSelect === this.selectedStat;
+            row.classList.toggle('selected', selected);
+        });
+
+        const attribute = this.getSelectedAttribute();
+        const image = this.element.querySelector('.special-attribute-image');
+        const heading = this.element.querySelector('.special-description h2');
+        const description = this.element.querySelector('.special-description p');
+
+        if (image) {
+            image.src = attribute.image;
+            image.alt = attribute.name;
+            image.style.display = '';
         }
 
-        return 10;
+        if (heading) heading.textContent = attribute.name;
+        if (description) description.textContent = attribute.description;
+    }
+
+    adjustStat(stat, action) {
+        if (!specialAttributes[stat]) return;
+
+        this.selectedStat = stat;
+
+        if (action === 'increase' && this.canIncrease(stat)) {
+            this.allocator.increase(stat);
+        } else if (action === 'decrease' && this.canDecrease(stat)) {
+            this.allocator.decrease(stat);
+        } else {
+            this.updateSelection();
+            return;
+        }
+
+        this.render();
+        this.updateSelection();
+    }
+
+    continueToNext() {
+        const state = this.allocator.getState();
+
+        if (!state.isComplete) return;
+
+        this.playClickSound();
+
+        this.onNext({
+            origin: this.origin,
+            special: state
+        });
     }
 
     bindEvents() {
-        this.handleClick = (event) => {
+        this.handleClick = event => {
             const button = event.target.closest('button');
 
             if (!button || !this.element.contains(button)) return;
             if (button.disabled) return;
 
-            const stat = button.dataset.statSelect;
+            const selectStat = button.dataset.selectStat;
 
-            if (stat) {
+            if (selectStat) {
                 this.playClickSound();
-                this.selectStat(stat);
+                this.selectStat(selectStat);
                 return;
             }
 
@@ -275,15 +287,8 @@ export class SpecialSelection {
 
             this.playClickSound();
 
-            if (action === 'increase') {
-                this.allocator.increase(this.selectedStat);
-                this.render();
-                return;
-            }
-
-            if (action === 'decrease') {
-                this.allocator.decrease(this.selectedStat);
-                this.render();
+            if (action === 'increase' || action === 'decrease') {
+                this.adjustStat(button.dataset.stat, action);
                 return;
             }
 
@@ -293,46 +298,65 @@ export class SpecialSelection {
             }
 
             if (action === 'continue') {
-                const state = this.allocator.getState();
-
-                if (!state.isComplete) return;
-
-                this.onNext({
-                    origin: this.origin,
-                    special: state
-                });
+                this.continueToNext();
             }
         };
 
-        this.handleHover = (event) => {
-            const button = event.target.closest('button');
+        this.handleHover = event => {
+            const row = event.target.closest('[data-stat-select]');
 
-            if (!button || !this.element.contains(button)) return;
-            if (button.disabled) return;
+            if (!row || !this.element.contains(row)) return;
 
             if (
                 event.relatedTarget &&
-                button.contains(event.relatedTarget)
+                row.contains(event.relatedTarget)
             ) {
                 return;
             }
 
-            this.playHoverSound();
+            const stat = row.dataset.statSelect;
 
-            const stat = button.dataset.statSelect;
-
-            if (stat) {
+            if (stat && stat !== this.selectedStat) {
+                this.playHoverSound();
                 this.selectStat(stat);
+            }
+        };
+
+        this.handleKeydown = event => {
+            if (!this.element.isConnected) return;
+
+            if (
+                event.target.matches('input, textarea, select') ||
+                event.target.isContentEditable
+            ) {
+                return;
+            }
+
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                this.adjustStat(this.selectedStat, 'decrease');
+            }
+
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                this.adjustStat(this.selectedStat, 'increase');
+            }
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this.continueToNext();
             }
         };
 
         this.element.addEventListener('click', this.handleClick);
         this.element.addEventListener('pointerover', this.handleHover);
+        document.addEventListener('keydown', this.handleKeydown);
     }
 
     destroy() {
         this.element.removeEventListener('click', this.handleClick);
         this.element.removeEventListener('pointerover', this.handleHover);
+        document.removeEventListener('keydown', this.handleKeydown);
         this.element.remove();
     }
 }
