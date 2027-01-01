@@ -4,6 +4,7 @@ import { specialAttributes, specialOrder } from '../data/special.js';
 import { audioManager } from '../../settings/AudioManager.js';
 
 import '../../styles/special-selection.css';
+import { attribute } from 'three/tsl';
 
 export class SpecialSelection {
     constructor(options = {}) {
@@ -204,6 +205,8 @@ export class SpecialSelection {
                 </button>
             </footer>
         `;
+        
+        this.applyImageTheme();
     }
 
     selectStat(stat) {
@@ -213,6 +216,38 @@ export class SpecialSelection {
         this.selectedStat = stat;
         this.updateSelection();
     }
+
+    applyImageTheme() {
+    const image = this.element.querySelector('.special-attribute-image');
+    if (!image) return;
+
+    const rgb = getComputedStyle(document.documentElement)
+        .getPropertyValue('--theme-primary-rgb')
+        .split(',')
+        .map(value => Number(value.trim()) / 255);
+
+    if (rgb.length !== 3 || rgb.some(value => !Number.isFinite(value))) {
+        return;
+    }
+
+    const [r, g, b] = rgb;
+
+    image.style.filter = `
+        url("data:image/svg+xml,
+        <svg xmlns='http://www.w3.org/2000/svg'>
+            <filter id='theme'>
+                <feColorMatrix type='matrix'
+                    values='
+                        ${r} 0 0 0 0
+                        0 ${g} 0 0 0
+                        0 0 ${b} 0 0
+                        0 0 0 1 0
+                    '
+                />
+            </filter>
+        </svg>#theme")
+    `;
+}
 
     updateSelection() {
         this.element.querySelectorAll('.special-stat-row').forEach(row => {
@@ -228,8 +263,9 @@ export class SpecialSelection {
         if (image) {
             image.src = attribute.image;
             image.alt = attribute.name;
-            image.style.display = '';
         }
+
+        this.applyImageTheme();
 
         if (heading) heading.textContent = attribute.name;
         if (description) description.textContent = attribute.description;

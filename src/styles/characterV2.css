@@ -531,10 +531,9 @@
     z-index: 1000000;
     pointer-events: none;
 
-    transform: translate(-3px, -3px) rotate(-30deg);
-    transform-origin: top left;
+    
 
-    filter: drop-shadow(3px 3px 0px #000);
+    filter: drop-shadow(4px 4px 0px #000);
 }
 
 .terminal-custom-cursor svg {

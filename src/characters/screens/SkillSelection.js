@@ -1,26 +1,9 @@
 
 import { SkillCalculator } from '../creation/SkillCalculator.js';
-import '../../styles/skill-selection.css';
+import { skills, skillOrder } from '../data/skills.js';
+import { audioManager } from '../../settings/AudioManager.js';
 
-const SKILL_DESCRIPTIONS = {
-    'Athletics': 'Physical conditioning, climbing, swimming, and other feats of physical exertion.',
-    'Barter': 'Negotiating prices, trading goods, and getting the best deal.',
-    'Big Guns': 'Using heavy firearms and other large-scale ranged weapons.',
-    'Energy Weapons': 'Operating energy-based weapons such as laser and plasma firearms.',
-    'Explosives': 'Using, crafting, and disarming explosives.',
-    'Lockpick': 'Opening locked doors, containers, and other secured mechanisms.',
-    'Medicine': 'Treating injuries, healing wounds, and providing medical care.',
-    'Melee Weapons': 'Fighting with handheld weapons such as knives, clubs, and swords.',
-    'Pilot': 'Operating vehicles and other forms of transportation.',
-    'Repair': 'Fixing machinery, weapons, equipment, and mechanical systems.',
-    'Science': 'Understanding scientific principles, computers, and advanced technology.',
-    'Small Guns': 'Using conventional firearms such as pistols, rifles, and shotguns.',
-    'Sneak': 'Moving quietly, avoiding detection, and remaining hidden.',
-    'Speech': 'Persuading, deceiving, intimidating, and communicating with others.',
-    'Survival': 'Finding food and water, navigating the wasteland, and surviving outdoors.',
-    'Throwing': 'Throwing weapons and objects accurately.',
-    'Unarmed': 'Fighting without weapons using fists, feet, and other unarmed techniques.'
-};
+import '../../styles/skill-selection.css';
 
 export class SkillSelection {
     constructor(options = {}) {
@@ -47,23 +30,32 @@ export class SkillSelection {
         this.bindEvents();
     }
 
+    playHoverSound() {
+        audioManager.play('/audio/pipboy-up.wav', 'sfx');
+    }
+
+    playClickSound() {
+        audioManager.play('/audio/pipboy-confirm.wav', 'sfx');
+    }
+
     render() {
         const state = this.calculator.getState();
 
         this.element.innerHTML = `
-            <div class="skill-header">
+            <header class="skill-header">
                 <div class="skill-eyebrow">
                     ROBCO INDUSTRIES // CHARACTER CONFIGURATION
                 </div>
 
-                <h1>SKILL <span>ALLOCATION</span></h1>
+                <h1>TAG AND BUY SKILL RANKS</h1>
 
                 <p>
-                    SELECT YOUR TAGGED SKILLS AND DISTRIBUTE YOUR SKILL POINTS
+                    You score a critical success for any roll at or below
+                    the value of the skill.
                 </p>
-            </div>
+            </header>
 
-            <div class="skill-resource-bar">
+            <section class="skill-resource-bar">
 
                 <div class="skill-resource">
                     <span>AVAILABLE TAGS</span>
@@ -71,169 +63,138 @@ export class SkillSelection {
                     <small>OF ${state.maxTags}</small>
                 </div>
 
-                <div class="skill-resource-divider"></div>
-
                 <div class="skill-resource">
-                    <span>SKILL POINTS</span>
+                    <span>AVAILABLE SKILL POINTS</span>
                     <strong>${state.remainingSkillPoints}</strong>
                     <small>OF ${state.totalSkillPoints}</small>
                 </div>
 
-                <div class="skill-resource-divider"></div>
-
                 <div class="skill-resource">
                     <span>INTELLIGENCE</span>
                     <strong>${state.intelligence}</strong>
-                    <small>SKILL POINT BONUS</small>
                 </div>
 
-            </div>
+            </section>
 
-            <div class="skill-main">
+            <main class="skill-main">
 
-                <div class="skill-list-container">
-
-                    <div class="skill-list-heading">
-                        <span>AVAILABLE SKILLS</span>
-                        <span>TAG / RANK</span>
+                <section class="skill-list-container">
+                    <div class="skill-section-heading">
+                        SKILLS
                     </div>
 
                     <div class="skill-list">
-
                         ${state.skills.map(skill => `
                             <div
-                                class="skill-row ${
-                                    skill.tagged ? 'tagged' : ''
-                                } ${
-                                    skill.name === this.selectedSkill
-                                        ? 'selected'
-                                        : ''
-                                }"
+                                class="skill-row ${skill.tagged ? 'tagged' : ''}"
                                 data-skill-row="${skill.name}"
                             >
-
                                 <button
-                                    class="skill-name-button"
                                     type="button"
-                                    data-action="select"
+                                    class="skill-name-button"
+                                    data-action="toggle-tag"
                                     data-skill="${skill.name}"
-                                    aria-label="View ${skill.name} information"
+                                    aria-label="${skill.tagged ? 'Remove tag from' : 'Tag'} ${skill.name}"
                                 >
-                                    <span class="skill-tag-indicator">
-                                        ${skill.tagged ? '◆' : '◇'}
-                                    </span>
-
-                                    <span class="skill-name">
-                                        ${skill.name}
-                                    </span>
-
-                                    ${
-                                        skill.tagged
-                                            ? '<span class="skill-tag-label">TAGGED</span>'
-                                            : ''
-                                    }
+                                    <span class="skill-tag-indicator" aria-hidden="true"></span>
+                                    <span class="skill-name">${skill.name}</span>
                                 </button>
 
                                 <div class="skill-rank-controls">
 
                                     <button
-                                        class="skill-triangle skill-decrease"
                                         type="button"
+                                        class="skill-rank-arrow"
                                         data-action="decrease"
                                         data-skill="${skill.name}"
-                                        aria-label="Decrease ${skill.name}"
+                                        aria-label="Decrease ${skill.name} rank"
                                         ${!this.calculator.canDecrease(skill.name) ? 'disabled' : ''}
                                     >
-                                        <span>−</span>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M19 4 H10 L2 12 L10 20 H19 L11 12 Z"
+                                                fill="currentColor"/>
+                                        </svg>
                                     </button>
 
-                                    <div class="skill-rank">
+                                    <span class="skill-rank-value">
                                         ${skill.rank}
-                                    </div>
+                                    </span>
 
                                     <button
-                                        class="skill-triangle skill-increase"
                                         type="button"
+                                        class="skill-rank-arrow"
                                         data-action="increase"
                                         data-skill="${skill.name}"
-                                        aria-label="Increase ${skill.name}"
+                                        aria-label="Increase ${skill.name} rank"
                                         ${!this.calculator.canIncrease(skill.name) ? 'disabled' : ''}
                                     >
-                                        <span>+</span>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M5 4 H14 L22 12 L14 20 H5 L13 12 Z"
+                                                fill="currentColor"/>
+                                        </svg>
                                     </button>
 
                                 </div>
-
                             </div>
                         `).join('')}
-
                     </div>
-                </div>
 
-                <div class="skill-information-panel">
+                    <div class="skill-list-note">
+                        SELECT A SKILL TO TOGGLE ITS TAG
+                    </div>
+                </section>
 
-                    <div class="skill-information-header">
+                <section class="skill-information-panel">
+                    <div class="skill-section-heading">
                         SKILL INFORMATION
                     </div>
 
                     <div class="skill-information-content">
+                        <div class="skill-image-frame">
+                            <img
+                                class="skill-information-image"
+                                src="${skills[this.selectedSkill].image}"
+                                alt="${this.selectedSkill}"
+                            >
 
-                        <div class="skill-information-name">
-                            ${this.selectedSkill.toUpperCase()}
+                            <div
+                                class="skill-image-tint"
+                                style="--skill-image: url('${skills[this.selectedSkill].image}')"
+                                aria-hidden="true"
+                            ></div>
                         </div>
 
-                        <div class="skill-information-description">
-                            ${SKILL_DESCRIPTIONS[this.selectedSkill]}
-                        </div>
+                        <div class="skill-information-details">
+                            <h2 class="skill-information-name">
+                                ${this.selectedSkill}
+                            </h2>
 
-                        <div class="skill-information-divider"></div>
+                            <p class="skill-information-description">
+                                ${skills[this.selectedSkill].description}
+                            </p>
 
-                        <div class="skill-information-stats">
+                            <div class="skill-information-stats">
+                                <div>
+                                    <span>CURRENT RANK</span>
+                                    <strong class="skill-info-rank">
+                                        ${this.calculator.skills[this.selectedSkill].rank}
+                                    </strong>
+                                </div>
 
-                            <div>
-                                <span>CURRENT RANK</span>
-                                <strong>
-                                    ${this.calculator.skills[this.selectedSkill].rank}
-                                </strong>
+                                <div>
+                                    <span>TAG STATUS</span>
+                                    <strong class="skill-info-tag">
+                                        ${this.calculator.skills[this.selectedSkill].tagged ? 'TAGGED' : 'UNTAGGED'}
+                                    </strong>
+                                </div>
                             </div>
-
-                            <div>
-                                <span>TAG STATUS</span>
-                                <strong>
-                                    ${
-                                        this.calculator.skills[this.selectedSkill].tagged
-                                            ? 'TAGGED'
-                                            : 'UNTAGGED'
-                                    }
-                                </strong>
-                            </div>
-
                         </div>
-
-                        <button
-                            class="skill-tag-button"
-                            type="button"
-                            data-action="toggle-tag"
-                            data-skill="${this.selectedSkill}"
-                            ${!this.calculator.skills[this.selectedSkill].tagged &&
-                                !this.calculator.canTag(this.selectedSkill)
-                                ? 'disabled'
-                                : ''}
-                        >
-                            ${
-                                this.calculator.skills[this.selectedSkill].tagged
-                                    ? 'REMOVE TAG'
-                                    : 'TAG THIS SKILL'
-                            }
-                        </button>
-
                     </div>
+                </section>
 
-                </div>
+            </main>
 
-            </div>
-
-            <div class="skill-allocation-status">
+            <section class="skill-allocation-status">
                 <div>
                     <span>TAGGED SKILLS</span>
                     <strong>${state.tagsUsed} / ${state.maxTags}</strong>
@@ -241,47 +202,87 @@ export class SkillSelection {
 
                 <div>
                     <span>POINTS SPENT</span>
-                    <strong>
-                        ${state.spentSkillPoints} / ${state.totalSkillPoints}
-                    </strong>
+                    <strong>${state.spentSkillPoints} / ${state.totalSkillPoints}</strong>
                 </div>
 
-                <div class="skill-completion-status ${
-                    state.isComplete ? 'complete' : ''
-                }">
-                    ${
-                        state.isComplete
-                            ? 'ALLOCATION COMPLETE'
-                            : 'ALLOCATION INCOMPLETE'
-                    }
+                <div class="skill-completion-status ${state.isComplete ? 'complete' : ''}">
+                    ${state.isComplete ? 'ALLOCATION COMPLETE' : 'ALLOCATION INCOMPLETE'}
                 </div>
-            </div>
+            </section>
 
-            <div class="skill-footer">
-
+            <footer class="skill-footer">
                 <button
-                    class="skill-back"
                     type="button"
+                    class="skill-back"
                     data-action="back"
                 >
                     ◀ BACK
                 </button>
 
                 <button
-                    class="skill-continue"
                     type="button"
+                    class="skill-continue"
                     data-action="continue"
                     ${!state.isComplete ? 'disabled' : ''}
                 >
-                    CONTINUE <span>▶</span>
+                    CONTINUE ▶
                 </button>
-
-            </div>
+            </footer>
         `;
     }
 
+    selectSkill(skillName) {
+        if (!skills[skillName]) return;
+
+        this.selectedSkill = skillName;
+        this.updateInformation();
+    }
+
+    updateInformation() {
+        const skill = skills[this.selectedSkill];
+        const skillState = this.calculator.skills[this.selectedSkill];
+
+        const image = this.element.querySelector('.skill-information-image');
+        const tint = this.element.querySelector('.skill-image-tint');
+        const name = this.element.querySelector('.skill-information-name');
+        const description = this.element.querySelector('.skill-information-description');
+        const rank = this.element.querySelector('.skill-info-rank');
+        const tag = this.element.querySelector('.skill-info-tag');
+
+        if (image) {
+            image.src = skill.image;
+            image.alt = skill.name;
+            image.style.display = '';
+        }
+
+        if (tint) {
+            tint.style.setProperty(
+                '--skill-image',
+                `url('${skill.image}')`
+            );
+        }
+
+        if (name) name.textContent = skill.name;
+        if (description) description.textContent = skill.description;
+        if (rank) rank.textContent = skillState.rank;
+        if (tag) tag.textContent = skillState.tagged ? 'TAGGED' : 'UNTAGGED';
+    }
+
+    refresh() {
+        const skillList = this.element.querySelector('.skill-list');
+        const scrollPosition = skillList?.scrollTop ?? 0;
+
+        this.render();
+
+        const updatedSkillList = this.element.querySelector('.skill-list');
+
+        if (updatedSkillList) {
+            updatedSkillList.scrollTop = scrollPosition;
+        }
+    }
+
     bindEvents() {
-        this.handleClick = (event) => {
+        this.handleClick = event => {
             const button = event.target.closest('button[data-action]');
 
             if (!button || !this.element.contains(button)) return;
@@ -290,34 +291,8 @@ export class SkillSelection {
             const action = button.dataset.action;
             const skill = button.dataset.skill;
 
-            if (action === 'select') {
-                this.selectedSkill = skill;
-                this.render();
-                return;
-            }
-
-            if (action === 'toggle-tag') {
-                this.calculator.toggleTag(skill);
-                this.selectedSkill = skill;
-                this.render();
-                return;
-            }
-
-            if (action === 'increase') {
-                this.calculator.increaseSkill(skill);
-                this.selectedSkill = skill;
-                this.render();
-                return;
-            }
-
-            if (action === 'decrease') {
-                this.calculator.decreaseSkill(skill);
-                this.selectedSkill = skill;
-                this.render();
-                return;
-            }
-
             if (action === 'back') {
+                this.playClickSound();
                 this.onBack();
                 return;
             }
@@ -327,16 +302,65 @@ export class SkillSelection {
 
                 if (!state.isComplete) return;
 
+                this.playClickSound();
+
                 this.onNext({
                     ...this.calculator.getCharacterSkills(),
                     origin: this.origin,
                     special: this.special,
                     perks: this.perks
                 });
+
+                return;
+            }
+
+            if (!skill || !skills[skill]) return;
+
+            this.playClickSound();
+            this.selectedSkill = skill;
+
+            if (action === 'toggle-tag') {
+                const changed = this.calculator.toggleTag(skill);
+
+                if (!changed) {
+                    this.updateInformation();
+                    return;
+                }
+            }
+
+            if (action === 'increase') {
+                this.calculator.increaseSkill(skill);
+            }
+
+            if (action === 'decrease') {
+                this.calculator.decreaseSkill(skill);
+            }
+
+            this.refresh();
+        };
+
+        this.handleHover = event => {
+            const row = event.target.closest('[data-skill-row]');
+
+            if (!row || !this.element.contains(row)) return;
+
+            if (
+                event.relatedTarget &&
+                row.contains(event.relatedTarget)
+            ) {
+                return;
+            }
+
+            const skill = row.dataset.skillRow;
+
+            if (skill && skill !== this.selectedSkill) {
+                this.playHoverSound();
+                this.selectSkill(skill);
             }
         };
 
         this.element.addEventListener('click', this.handleClick);
+        this.element.addEventListener('pointerover', this.handleHover);
     }
 
     getCharacterData() {
@@ -345,6 +369,7 @@ export class SkillSelection {
 
     destroy() {
         this.element.removeEventListener('click', this.handleClick);
+        this.element.removeEventListener('pointerover', this.handleHover);
         this.element.remove();
     }
 }

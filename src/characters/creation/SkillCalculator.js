@@ -1,25 +1,7 @@
 
-const SKILLS = [
-    'Athletics',
-    'Barter',
-    'Big Guns',
-    'Energy Weapons',
-    'Explosives',
-    'Lockpick',
-    'Medicine',
-    'Melee Weapons',
-    'Pilot',
-    'Repair',
-    'Science',
-    'Small Guns',
-    'Sneak',
-    'Speech',
-    'Survival',
-    'Throwing',
-    'Unarmed'
-];
+import { skillOrder } from '../data/skills.js';
 
-const BROTHERHOOD_TAG_OPTIONS = [
+const BROTHERHOOD_BONUS_SKILLS = [
     'Energy Weapons',
     'Science',
     'Repair'
@@ -27,37 +9,28 @@ const BROTHERHOOD_TAG_OPTIONS = [
 
 export class SkillCalculator {
     constructor(options = {}) {
+        this.options = options;
+
         this.origin = options.origin ?? null;
         this.special = options.special ?? {};
         this.perks = options.perks ?? [];
 
-        // Three standard tags.
         this.baseTagCount = 3;
-
-        // Additional tags from origin and character choices.
         this.bonusTagCount = this.getBonusTagCount();
-
-        // Total available tags.
         this.maxTags = this.baseTagCount + this.bonusTagCount;
 
-        // Intelligence determines the starting skill point pool.
-        this.baseSkillPoints = 9 + this.getIntelligence();
-
-        // Educated provides one additional skill point.
-        this.bonusSkillPoints = this.hasPerk('Educated') ? 1 : 0;
-
         this.totalSkillPoints =
-            this.baseSkillPoints + this.bonusSkillPoints;
+            9 + this.getIntelligence() +
+            (this.hasPerk('Educated') ? 1 : 0);
 
         this.remainingSkillPoints = this.totalSkillPoints;
-
         this.taggedSkills = [];
 
         this.skills = {};
 
-        SKILLS.forEach(skill => {
-            this.skills[skill] = {
-                name: skill,
+        skillOrder.forEach(name => {
+            this.skills[name] = {
+                name,
                 rank: 0,
                 tagged: false,
                 startingRank: 0
@@ -65,13 +38,61 @@ export class SkillCalculator {
         });
     }
 
+    getOriginName() {
+        if (!this.origin) return '';
+
+        return String(
+            this.origin.id ??
+            this.origin.name ??
+            this.origin
+        ).toLowerCase().replaceAll('_', '-').replaceAll(' ', '-');
+    }
+
+    isBrotherhood() {
+        return this.getOriginName().includes('brotherhood');
+    }
+
+    isVaultDweller() {
+        return this.getOriginName().includes('vault');
+    }
+
+    isSurvivor() {
+        return this.getOriginName().includes('survivor');
+    }
+
+    getBonusTagCount() {
+        if (this.isBrotherhood() || this.isVaultDweller()) {
+            return 1;
+        }
+
+        if (
+            this.isSurvivor() &&
+            this.options.survivorExtraTag === true
+        ) {
+            return 1;
+        }
+
+        return 0;
+    }
+
     getIntelligence() {
-        const intelligence =
+        // Supports both a simple SPECIAL object and the
+        // stats array returned by SpecialAllocator.
+        const stats = this.special.stats;
+
+        if (Array.isArray(stats)) {
+            const intelligence = stats.find(
+                stat => stat.key?.toLowerCase() === 'intelligence'
+            );
+
+            if (intelligence) return Number(intelligence.value);
+        }
+
+        return Number(
             this.special.intelligence ??
             this.special.Intelligence ??
-            5;
-
-        return Number(intelligence);
+            5
+        );
     }
 
     hasPerk(perkName) {
@@ -85,85 +106,18 @@ export class SkillCalculator {
         });
     }
 
-    getOriginName() {
-        if (!this.origin) return '';
-
-        return String(
-            this.origin.id ??
-            this.origin.name ??
-            this.origin
-        ).toLowerCase();
-    }
-
-    getBonusTagCount() {
-        let count = 0;
-
-        const origin = this.getOriginName();
-
-        if (
-            origin.includes('brotherhood') ||
-            origin.includes('vault')
-        ) {
-            count += 1;
-        }
-
-        // Survivor's additional tag is a selectable option.
-        if (this.options?.survivorExtraTag) {
-            count += 1;
-        }
-
-        return count;
-    }
-
-    isBrotherhood() {
-        return this.getOriginName().includes('brotherhood');
-    }
-
-    isSkillValidForTag(skillName) {
-        if (!SKILLS.includes(skillName)) return false;
-
-        if (
-            this.isBrotherhood() &&
-            !this.taggedSkills.includes(skillName) &&
-            this.taggedSkills.length === this.maxTags - this.bonusTagCount
-        ) {
-            return BROTHERHOOD_TAG_OPTIONS.includes(skillName);
-        }
-
-        return true;
-    }
-
     canTag(skillName) {
-        if (!SKILLS.includes(skillName)) return false;
-
-        if (this.taggedSkills.includes(skillName)) return false;
-
+        if (!this.skills[skillName]) return false;
+        if (this.skills[skillName].tagged) return false;
         if (this.taggedSkills.length >= this.maxTags) return false;
 
-        // Brotherhood's additional tag is restricted.
-        if (this.isBrotherhood()) {
-            const standardTagsUsed = this.taggedSkills.filter(skill =>
-                !BROTHERHOOD_TAG_OPTIONS.includes(skill)
-            ).length;
-
-            const restrictedTagsUsed = this.taggedSkills.filter(skill =>
-                BROTHERHOOD_TAG_OPTIONS.includes(skill)
-            ).length;
-
-            if (
-                this.taggedSkills.length >= this.baseTagCount &&
-                restrictedTagsUsed === 0 &&
-                !BROTHERHOOD_TAG_OPTIONS.includes(skillName)
-            ) {
-                return false;
-            }
-
-            if (
-                standardTagsUsed >= this.baseTagCount &&
-                !BROTHERHOOD_TAG_OPTIONS.includes(skillName)
-            ) {
-                return false;
-            }
+        // Brotherhood's fourth tag must be one of its
+        // three restricted skills.
+        if (
+            this.isBrotherhood() &&
+            this.taggedSkills.length >= this.baseTagCount
+        ) {
+            return BROTHERHOOD_BONUS_SKILLS.includes(skillName);
         }
 
         return true;
@@ -172,21 +126,23 @@ export class SkillCalculator {
     tagSkill(skillName) {
         if (!this.canTag(skillName)) return false;
 
+        const skill = this.skills[skillName];
+
         this.taggedSkills.push(skillName);
 
-        this.skills[skillName].tagged = true;
-        this.skills[skillName].startingRank = 2;
-        this.skills[skillName].rank = 2;
+        skill.tagged = true;
+        skill.startingRank = 2;
+        skill.rank = 2;
 
         return true;
     }
 
     untagSkill(skillName) {
-        if (!this.taggedSkills.includes(skillName)) return false;
-
         const skill = this.skills[skillName];
 
-        // Return any points spent above the starting rank.
+        if (!skill || !skill.tagged) return false;
+
+        // Refund points spent above the tagged starting rank.
         const pointsSpent = skill.rank - skill.startingRank;
 
         this.remainingSkillPoints += pointsSpent;
@@ -233,9 +189,8 @@ export class SkillCalculator {
         const skill = this.skills[skillName];
 
         if (!skill) return false;
-        if (skill.rank <= skill.startingRank) return false;
 
-        return true;
+        return skill.rank > skill.startingRank;
     }
 
     decreaseSkill(skillName) {
@@ -247,9 +202,16 @@ export class SkillCalculator {
         return true;
     }
 
+    isComplete() {
+        return (
+            this.taggedSkills.length === this.maxTags &&
+            this.remainingSkillPoints === 0
+        );
+    }
+
     getState() {
         return {
-            skills: SKILLS.map(name => ({
+            skills: skillOrder.map(name => ({
                 ...this.skills[name]
             })),
 
@@ -266,17 +228,9 @@ export class SkillCalculator {
 
             intelligence: this.getIntelligence(),
 
-            isComplete: this.isComplete(),
-
-            isBrotherhood: this.isBrotherhood()
+            isBrotherhood: this.isBrotherhood(),
+            isComplete: this.isComplete()
         };
-    }
-
-    isComplete() {
-        return (
-            this.taggedSkills.length === this.maxTags &&
-            this.remainingSkillPoints === 0
-        );
     }
 
     getCharacterSkills() {
@@ -296,6 +250,6 @@ export class SkillCalculator {
     }
 
     static getSkillList() {
-        return [...SKILLS];
+        return [...skillOrder];
     }
 }

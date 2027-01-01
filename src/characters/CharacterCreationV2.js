@@ -96,9 +96,11 @@ export class CharacterCreation {
 
         this.customCursor.innerHTML = `
             <svg viewBox="0 0 24 30" xmlns="http://www.w3.org/2000/svg">
-                <path d="M2 1 L2 25 L8 19 L12 29 L16 27 L12 17 L22 17 Z" />
+                <path d="M2 1 M2 1 L12 17 L22 8 Z" />
             </svg>
         `;
+
+        //      <path d="M2 1 L1 25 L8 19 L12 29 L16 27 L12 17 L22 17 Z" />
 
         this.element.appendChild(this.customCursor);
 
